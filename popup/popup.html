@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HiddenMedia X-Ray</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="logo-wrapper">
+          <img src="../icons/icon32.png" alt="HiddenMedia X-Ray Logo" class="brand-logo">
+          <div class="logo-glow"></div>
+        </div>
+        <div>
+          <h1 class="brand-title">HiddenMedia <span class="gradient-text">X-Ray</span></h1>
+          <p class="tab-url-text" id="tabDomainText">Scanning tab...</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button class="btn-theme-toggle" id="themeToggle" title="Toggle Light / Dark Mode" aria-label="Toggle Light / Dark Mode">
+          <span class="theme-icon" id="themeIcon">☀️</span>
+        </button>
+        <div class="xray-toggle-wrap">
+          <span class="xray-toggle-label">X-Ray Reveal</span>
+          <label class="switch" title="Toggle In-Page Reveal Mode (Alt+Shift+H)">
+            <input type="checkbox" id="xrayToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stats Bar -->
+    <section class="stats-bar">
+      <button class="stat-card" data-filter="hidden" id="statHidden">
+        <span class="stat-icon">👁️</span>
+        <div class="stat-info">
+          <span class="stat-value" id="valHidden">0</span>
+          <span class="stat-label">Hidden Media</span>
+        </div>
+      </button>
+      <button class="stat-card" data-filter="images" id="statImages">
+        <span class="stat-icon">🖼️</span>
+        <div class="stat-info">
+          <span class="stat-value" id="valImages">0</span>
+          <span class="stat-label">Images</span>
+        </div>
+      </button>
+      <button class="stat-card" data-filter="videos" id="statVideos">
+        <span class="stat-icon">🎬</span>
+        <div class="stat-info">
+          <span class="stat-value" id="valVideos">0</span>
+          <span class="stat-label">Videos</span>
+        </div>
+      </button>
+      <button class="stat-card" data-filter="backgrounds" id="statBackgrounds">
+        <span class="stat-icon">🎨</span>
+        <div class="stat-info">
+          <span class="stat-value" id="valBackgrounds">0</span>
+          <span class="stat-label">Backgrounds</span>
+        </div>
+      </button>
+    </section>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by name, URL, or reason..." autocomplete="off">
+        <button class="clear-search-btn" id="clearSearchBtn" title="Clear search">✕</button>
+      </div>
+      <div class="toolbar-actions">
+        <select id="sortSelect" class="select-dropdown" title="Sort media items">
+          <option value="default">Default Order</option>
+          <option value="size-desc">Size (Largest first)</option>
+          <option value="size-asc">Size (Smallest first)</option>
+          <option value="type">Group by Type</option>
+        </select>
+        <button class="btn-icon" id="btnRescan" title="Rescan page for new media">
+          <span class="btn-icon-svg">🔄</span>
+        </button>
+        <button class="btn-primary-sm" id="btnDownloadAll" title="Download all filtered media">
+          <span>📥 Download All</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="filter-chips" id="filterChips">
+      <button class="chip active" data-filter="hidden">Hidden Only (<span id="chipCountHidden">0</span>)</button>
+      <button class="chip" data-filter="all">All Media (<span id="chipCountAll">0</span>)</button>
+      <button class="chip" data-filter="images">Images (<span id="chipCountImages">0</span>)</button>
+      <button class="chip" data-filter="videos">Videos (<span id="chipCountVideos">0</span>)</button>
+      <button class="chip" data-filter="backgrounds">Backgrounds (<span id="chipCountBg">0</span>)</button>
+      <button class="chip" data-filter="blurred">Blurred/Gated (<span id="chipCountBlurred">0</span>)</button>
+    </div>
+
+    <!-- Media Gallery List -->
+    <main class="media-container" id="mediaContainer">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Scanning page for hidden images & videos...</p>
+      </div>
+    </main>
+
+    <!-- Footer Status -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span class="status-dot"></span>
+        <span id="footerCountText">0 media detected</span>
+      </div>
+      <div class="footer-right">
+        <kbd class="shortcut-badge">Alt+Shift+H</kbd>
+        <span class="shortcut-label">Toggle in-page</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox-modal" id="lightboxModal">
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <div class="lightbox-content">
+      <div class="lightbox-header">
+        <h3 class="lightbox-title" id="lightboxTitle">Media Preview</h3>
+        <button class="lightbox-close" id="lightboxClose">✕</button>
+      </div>
+      <div class="lightbox-body" id="lightboxBody">
+        <!-- Media element inserted dynamically -->
+      </div>
+      <div class="lightbox-meta" id="lightboxMeta">
+        <!-- Metadata inserted dynamically -->
+      </div>
+      <div class="lightbox-actions">
+        <button class="btn-secondary" id="btnLightboxCopy">📋 Copy URL</button>
+        <button class="btn-secondary" id="btnLightboxOpen">↗️ Open in Tab</button>
+        <button class="btn-primary" id="btnLightboxDownload">📥 Download</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastMessage"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
