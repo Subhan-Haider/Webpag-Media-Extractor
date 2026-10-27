@@ -24,12 +24,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const themeToggle = document.getElementById('themeToggle');
   const themeIcon = document.getElementById('themeIcon');
 
-  // Stat Elements
-  const valHidden = document.getElementById('valHidden');
-  const valImages = document.getElementById('valImages');
-  const valVideos = document.getElementById('valVideos');
-  const valBackgrounds = document.getElementById('valBackgrounds');
-
   const chipCountHidden = document.getElementById('chipCountHidden');
   const chipCountAll = document.getElementById('chipCountAll');
   const chipCountImages = document.getElementById('chipCountImages');
@@ -104,17 +98,34 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       activeTabId = tab.id;
 
-      if (tab.url.startsWith('chrome://') || tab.url.startsWith('edge://') || tab.url.startsWith('about:')) {
-        tabDomainText.textContent = 'Restricted Browser Page';
+      const tabUrl = tab.url || tab.pendingUrl || '';
+
+      const isRestricted = !tabUrl ||
+        tabUrl.startsWith('chrome://') ||
+        tabUrl.startsWith('edge://') ||
+        tabUrl.startsWith('about:') ||
+        tabUrl.startsWith('chrome-extension://') ||
+        tabUrl.startsWith('devtools://') ||
+        tabUrl.startsWith('view-source:') ||
+        tabUrl.includes('chromewebstore.google.com');
+
+      if (isRestricted) {
+        if (tabDomainText) {
+          tabDomainText.textContent = tabUrl ? 'Restricted Browser Page' : 'System / Restricted Page';
+        }
         showRestrictedState();
         return;
       }
 
       try {
-        const urlObj = new URL(tab.url);
-        tabDomainText.textContent = urlObj.hostname || tab.url;
+        const urlObj = new URL(tabUrl);
+        if (tabDomainText) {
+          tabDomainText.textContent = urlObj.hostname || tabUrl;
+        }
       } catch (e) {
-        tabDomainText.textContent = tab.url;
+        if (tabDomainText) {
+          tabDomainText.textContent = tabUrl;
+        }
       }
 
       // Fetch media from tab
@@ -183,11 +194,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const videosCount = stats.videos || allMedia.filter(i => i.type === 'video').length;
     const bgCount = stats.backgrounds || allMedia.filter(i => i.type === 'background').length;
     const blurredCount = stats.blurred || allMedia.filter(i => i.isBlurred).length;
-
-    valHidden.textContent = hiddenCount;
-    valImages.textContent = imagesCount;
-    valVideos.textContent = videosCount;
-    valBackgrounds.textContent = bgCount;
 
     chipCountHidden.textContent = hiddenCount;
     chipCountAll.textContent = allMedia.length;
@@ -298,19 +304,19 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
           <div class="card-actions">
             <button class="btn-action btn-locate" data-id="${item.id}" title="Scroll to and pulse highlight on page">
-              <span>🎯 Locate</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg><span class="sr-only">Locate</span>
             </button>
             <button class="btn-action btn-unhide" data-id="${item.id}" title="Make visible directly on page">
-              <span>👁️ Unhide</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><span class="sr-only">Reveal</span>
             </button>
             <button class="btn-action btn-zoom" data-id="${item.id}" title="View large preview & details">
-              <span>🔍 Zoom</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-8 8M10 20H4v-6m0 6 8-8"/></svg><span class="sr-only">Preview</span>
             </button>
             <button class="btn-action btn-download" data-src="${item.src}" data-name="${getFilename(item.src)}" title="Download this file">
-              <span>💾 Save</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 18v3h14v-3"/></svg><span class="sr-only">Download</span>
             </button>
             <button class="btn-action btn-copy" data-src="${item.src}" title="Copy direct URL">
-              <span>📋 Copy</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="sr-only">Copy URL</span>
             </button>
           </div>
         </div>
@@ -426,15 +432,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     currentFilter = chip.getAttribute('data-filter');
     renderMediaCards();
-  });
-
-  // Stat Cards Click to Filter
-  document.querySelectorAll('.stat-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const filterType = card.getAttribute('data-filter');
-      const targetChip = filterChips.querySelector(`.chip[data-filter="${filterType}"]`);
-      if (targetChip) targetChip.click();
-    });
   });
 
   // Search input

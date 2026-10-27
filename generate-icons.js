@@ -2,152 +2,131 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-// CRC32 calculation table
-const crcTable = [];
-for (let n = 0; n < 256; n++) {
+const iconsDir = path.join(__dirname, 'icons');
+const outputSizes = [16, 32, 48, 128];
+const supersampling = 4;
+const colors = {
+  backgroundTop: [25, 45, 36],
+  backgroundBottom: [10, 18, 15],
+  tile: [224, 244, 231],
+  tileInterior: [20, 39, 29],
+  landscape: [115, 201, 146],
+  lens: [172, 237, 195],
+  handle: [113, 209, 151],
+  highlight: [240, 255, 245]
+};
+
+const crcTable = Array.from({ length: 256 }, (_, n) => {
   let c = n;
-  for (let k = 0; k < 8; k++) {
-    c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-  }
-  crcTable[n] = c;
+  for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+  return c >>> 0;
+});
+function crc32(buffer) {
+  let crc = 0xffffffff;
+  for (const byte of buffer) crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
 }
-
-function crc32(buf) {
-  let c = 0xffffffff;
-  for (let i = 0; i < buf.length; i++) {
-    c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
-  }
-  return (c ^ 0xffffffff) >>> 0;
+function chunk(type, data) {
+  const output = Buffer.alloc(12 + data.length);
+  output.writeUInt32BE(data.length, 0);
+  output.write(type, 4, 4, 'ascii');
+  data.copy(output, 8);
+  output.writeUInt32BE(crc32(output.subarray(4, 8 + data.length)), 8 + data.length);
+  return output;
 }
-
-function createChunk(type, data) {
-  const len = data.length;
-  const buf = Buffer.alloc(4 + 4 + len + 4);
-  buf.writeUInt32BE(len, 0);
-  buf.write(type, 4, 4, 'ascii');
-  data.copy(buf, 8);
-  const crc = crc32(buf.subarray(4, 8 + len));
-  buf.writeUInt32BE(crc, 8 + len);
-  return buf;
+function roundedSquareDistance(x, y, radius) {
+  const qx = Math.abs(x - 0.5) - (0.5 - radius);
+  const qy = Math.abs(y - 0.5) - (0.5 - radius);
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius;
 }
+function roundedRectDistance(x, y, left, top, right, bottom, radius) {
+  const centerX = (left + right) / 2;
+  const centerY = (top + bottom) / 2;
+  const halfWidth = (right - left) / 2 - radius;
+  const halfHeight = (bottom - top) / 2 - radius;
+  const qx = Math.abs(x - centerX) - halfWidth;
+  const qy = Math.abs(y - centerY) - halfHeight;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius;
+}
+function segmentDistance(x, y, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
+}
+function line(x, y, x1, y1, x2, y2, width) {
+  return segmentDistance(x, y, x1, y1, x2, y2) <= width / 2;
+}
+function sample(x, y) {
+  const edge = roundedSquareDistance(x, y, 0.22);
+  if (edge > 0) return null;
 
-function generateIconBuffer(size) {
-  // RGBA buffer with filter byte 0 at start of each scanline
-  const scanlineWidth = 1 + size * 4;
-  const rawData = Buffer.alloc(size * scanlineWidth);
+  const gradient = Math.max(0, Math.min(1, y * 0.8 + x * 0.2));
+  let color = colors.backgroundTop.map((value, i) => Math.round(value * (1 - gradient) + colors.backgroundBottom[i] * gradient));
+  const glow = Math.max(0, 1 - Math.hypot(x - 0.28, y - 0.2) / 0.65) * 0.11;
+  color = color.map(value => Math.min(255, Math.round(value + 255 * glow)));
 
-  const cx = size / 2;
-  const cy = size / 2;
-  const radius = size * 0.46;
+  if (edge > -0.012) color = [77, 131, 101];
 
-  for (let y = 0; y < size; y++) {
-    const rowOffset = y * scanlineWidth;
-    rawData[rowOffset] = 0; // Filter type 0 (None)
+  // Media frame with a simple landscape thumbnail.
+  const frame = roundedRectDistance(x, y, 0.2, 0.22, 0.72, 0.78, 0.045);
+  if (frame < 0) color = colors.tileInterior;
+  if (frame <= 0.032 && frame >= -0.006) color = colors.tile;
+  const sunDistance = Math.hypot(x - 0.37, y - 0.39);
+  if (sunDistance < 0.064) color = colors.tile;
+  if (line(x, y, 0.25, 0.68, 0.43, 0.52, 0.033) ||
+      line(x, y, 0.43, 0.52, 0.52, 0.61, 0.033) ||
+      line(x, y, 0.49, 0.66, 0.6, 0.54, 0.033) ||
+      line(x, y, 0.6, 0.54, 0.69, 0.64, 0.033)) color = colors.landscape;
 
-    for (let x = 0; x < size; x++) {
-      const pxOffset = rowOffset + 1 + x * 4;
-      const dx = x + 0.5 - cx;
-      const dy = y + 0.5 - cy;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      // Rounded squircle background
-      const cornerR = size * 0.22;
-      const qx = Math.max(0, Math.abs(x + 0.5 - cx) - (cx - cornerR));
-      const qy = Math.max(0, Math.abs(y + 0.5 - cy) - (cy - cornerR));
-      const qDist = Math.sqrt(qx * qx + qy * qy);
-
-      let r = 15, g = 23, b = 42, a = 255; // Slate-900 background
-
-      if (qDist > cornerR) {
-        // Outside squircle
-        a = 0;
-      } else {
-        // Anti-aliasing boundary of squircle
-        if (qDist > cornerR - 1) {
-          a = Math.floor(255 * (cornerR - qDist));
-        }
-
-        // Draw Eye / Aperture / Lens symbol
-        // Eye shape: intersection of two circular arcs
-        const eyeW = size * 0.42;
-        const eyeH = size * 0.25;
-        const normX = dx / eyeW;
-        const normY = dy / eyeH;
-        const eyeDist = (normX * normX) + (normY * normY);
-
-        // Pupil / Iris
-        const irisRadius = size * 0.16;
-        const pupilRadius = size * 0.08;
-
-        if (dist <= pupilRadius) {
-          // Pupil: Cyan / Neon Emerald center
-          r = 0; g = 245; b = 180; a = 255;
-        } else if (dist <= irisRadius) {
-          // Iris: Electric Cyan ring
-          const t = (dist - pupilRadius) / (irisRadius - pupilRadius);
-          r = Math.floor(0 + 14 * t);
-          g = Math.floor(220 - 50 * t);
-          b = Math.floor(255 - 10 * t);
-          a = 255;
-        } else if (eyeDist <= 1.05) {
-          // Eye White / Glow interior
-          const borderDist = Math.abs(1.0 - eyeDist);
-          if (borderDist < 0.25) {
-            // Neon Eye Contour
-            r = 56; g = 189; b = 248; a = 255;
-          } else {
-            // Eye Inner Glow
-            r = 30; g = 41; b = 59; a = 255;
-          }
-        }
-
-        // Add a modern diagonal "X-Ray scanner line"
-        const rayDist = Math.abs((dx - dy) / Math.SQRT2);
-        if (rayDist < size * 0.04 && dist <= eyeW) {
-          // Glowing scanner beam
-          r = 255; g = 100; b = 200; a = 255; // Pink neon beam
+  // Lens handle sits under the lens ring.
+  if (line(x, y, 0.79, 0.76, 0.91, 0.88, 0.078)) color = colors.handle;
+  const lensDistance = Math.hypot(x - 0.67, y - 0.63);
+  if (lensDistance <= 0.215) color = colors.tileInterior;
+  if (lensDistance <= 0.215 && lensDistance >= 0.158) color = colors.lens;
+  if (lensDistance <= 0.105) color = [33, 65, 47];
+  if (lensDistance <= 0.052) color = colors.highlight;
+  return color;
+}
+function createPng(size) {
+  const channels = 4;
+  const rowBytes = 1 + size * channels;
+  const raw = Buffer.alloc(size * rowBytes);
+  for (let py = 0; py < size; py++) {
+    const row = py * rowBytes;
+    raw[row] = 0;
+    for (let px = 0; px < size; px++) {
+      let red = 0, green = 0, blue = 0, alpha = 0;
+      for (let sy = 0; sy < supersampling; sy++) {
+        for (let sx = 0; sx < supersampling; sx++) {
+          const x = (px + (sx + 0.5) / supersampling) / size;
+          const y = (py + (sy + 0.5) / supersampling) / size;
+          const value = sample(x, y);
+          if (!value) continue;
+          red += value[0]; green += value[1]; blue += value[2]; alpha++;
         }
       }
-
-      rawData[pxOffset] = r;
-      rawData[pxOffset + 1] = g;
-      rawData[pxOffset + 2] = b;
-      rawData[pxOffset + 3] = a;
+      const index = row + 1 + px * channels;
+      if (alpha) {
+        raw[index] = Math.round(red / alpha);
+        raw[index + 1] = Math.round(green / alpha);
+        raw[index + 2] = Math.round(blue / alpha);
+        raw[index + 3] = Math.round(alpha * 255 / (supersampling * supersampling));
+      }
     }
   }
 
-  // Header chunk (IHDR)
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0);
-  ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8; // 8 bits per sample
-  ihdr[9] = 6; // Color type 6 (RGBA)
-  ihdr[10] = 0; // Compression (deflate)
-  ihdr[11] = 0; // Filter
-  ihdr[12] = 0; // Interlace (none)
-
-  // Compress IDAT
-  const compressedData = zlib.deflateSync(rawData);
-
-  // PNG Signature
-  const pngSig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-
-  return Buffer.concat([
-    pngSig,
-    createChunk('IHDR', ihdr),
-    createChunk('IDAT', compressedData),
-    createChunk('IEND', Buffer.alloc(0))
-  ]);
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(size, 0);
+  header.writeUInt32BE(size, 4);
+  header[8] = 8;
+  header[9] = 6;
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  return Buffer.concat([signature, chunk('IHDR', header), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 
-const iconsDir = path.join(__dirname, 'icons');
-if (!fs.existsSync(iconsDir)) {
-  fs.mkdirSync(iconsDir, { recursive: true });
+fs.mkdirSync(iconsDir, { recursive: true });
+for (const size of outputSizes) {
+  const file = path.join(iconsDir, `hiddenmedia-${size}.png`);
+  fs.writeFileSync(file, createPng(size));
+  console.log(`Generated ${path.relative(__dirname, file)} (${size}x${size})`);
 }
-
-[16, 32, 48, 128].forEach(size => {
-  const buf = generateIconBuffer(size);
-  const outPath = path.join(iconsDir, `icon${size}.png`);
-  fs.writeFileSync(outPath, buf);
-  console.log(`Generated ${outPath} (${buf.length} bytes)`);
-});
