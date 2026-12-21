@@ -29,28 +29,23 @@
     </header>
 
     <section class="scan-heading">
-      <div>
-        <p class="eyebrow">PAGE SCAN</p>
-        <h2>Media found</h2>
-      </div>
+      <h2>Page media</h2>
+      <button class="btn-primary-sm" id="btnDownloadAll" title="Download all filtered media">Download all <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 18v3h14v-3"/></svg></button>
       <button class="btn-icon" id="btnRescan" title="Rescan page" aria-label="Rescan page"><svg class="btn-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg></button>
     </section>
 
     <div class="toolbar">
       <label class="search-box">
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.2 4.2"/></svg>
-        <input type="text" id="searchInput" placeholder="Search this page" autocomplete="off" aria-label="Search media">
+        <input type="text" id="searchInput" placeholder="Search media" autocomplete="off" aria-label="Search media">
         <button class="clear-search-btn" id="clearSearchBtn" type="button" title="Clear search" aria-label="Clear search">×</button>
       </label>
-      <div class="toolbar-actions">
         <select id="sortSelect" class="select-dropdown" title="Sort media items" aria-label="Sort media">
           <option value="default">Page order</option>
           <option value="size-desc">Largest first</option>
           <option value="size-asc">Smallest first</option>
           <option value="type">Media type</option>
         </select>
-        <button class="btn-primary-sm" id="btnDownloadAll" title="Download all filtered media">Download all <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 18v3h14v-3"/></svg></button>
-      </div>
     </div>
 
     <nav class="filter-chips" id="filterChips" aria-label="Filter media">

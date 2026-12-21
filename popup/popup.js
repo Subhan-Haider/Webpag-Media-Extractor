@@ -61,11 +61,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   function applyTheme(theme, showToastNotification = true) {
     if (theme === 'light') {
       document.body.classList.add('light-theme');
-      if (themeIcon) themeIcon.textContent = '🌙';
+      if (themeIcon) themeIcon.textContent = '☾';
       if (themeToggle) themeToggle.title = 'Switch to Dark Mode';
     } else {
       document.body.classList.remove('light-theme');
-      if (themeIcon) themeIcon.textContent = '☀️';
+      if (themeIcon) themeIcon.textContent = '☼';
       if (themeToggle) themeToggle.title = 'Switch to Light Mode';
     }
 
@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (isRestricted) {
         if (tabDomainText) {
-          tabDomainText.textContent = tabUrl ? 'Restricted Browser Page' : 'System / Restricted Page';
+          tabDomainText.textContent = tabUrl ? 'Restricted page' : 'System / Restricted Page';
         }
         showRestrictedState();
         return;
@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (list.length === 0) {
       if (currentFilter === 'hidden') {
-        showEmptyState('No hidden media detected on this page!', 'Click "All Media" to browse all visible images and videos.');
+        showEmptyState('No hidden media found', 'Select All to see visible images and videos.');
       } else {
         showEmptyState('No items match your filter/search.', 'Try adjusting your search criteria.');
       }
@@ -528,7 +528,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function showEmptyState(title, subtitle) {
     mediaContainer.innerHTML = `
       <div class="empty-state">
-        <span class="empty-icon">🔍</span>
+        <span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 5-6 4 5"/></svg></span>
         <div class="empty-title">${escapeHtml(title)}</div>
         <div class="empty-subtitle">${escapeHtml(subtitle || '')}</div>
       </div>
@@ -538,9 +538,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   function showRestrictedState() {
     mediaContainer.innerHTML = `
       <div class="empty-state">
-        <span class="empty-icon">🛡️</span>
+        <span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z M9 12l2 2 4-5"/></svg></span>
         <div class="empty-title">Restricted Browser Page</div>
-        <div class="empty-subtitle">Browser extensions cannot inspect internal pages like chrome:// or settings. Navigate to any website to scan images & videos!</div>
+        <div class="empty-subtitle">Open a website to scan for media. Browser settings and internal pages are protected.</div>
       </div>
     `;
   }
@@ -548,7 +548,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function showErrorState(msg) {
     mediaContainer.innerHTML = `
       <div class="empty-state">
-        <span class="empty-icon">⚠️</span>
+        <span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4v.1"/></svg></span>
         <div class="empty-title">Inspection Error</div>
         <div class="empty-subtitle">${escapeHtml(msg)}</div>
       </div>
