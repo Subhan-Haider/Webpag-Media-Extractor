@@ -383,11 +383,22 @@
   }
 
   // Floating HUD Controller
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.theme) {
+      document.getElementById('hx-floating-hud')?.classList.toggle(
+        'hx-light', changes.theme.newValue === 'light'
+      );
+    }
+  });
+
   function renderFloatingHud(count) {
     let hud = document.getElementById('hx-floating-hud');
     if (!hud) {
       hud = document.createElement('div');
       hud.id = 'hx-floating-hud';
+      chrome.storage.local.get('theme', ({ theme }) => {
+        hud.classList.toggle('hx-light', theme === 'light');
+      });
       document.body.appendChild(hud);
     }
 

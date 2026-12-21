@@ -217,6 +217,26 @@ html.hiddenmedia-xray-active [class*="spoiler-mask"] {
   outline: 2px solid #a8e6c5 !important;
   outline-offset: 2px !important;
 }
+#hx-floating-hud.hx-light {
+  background: #fff !important;
+  color: #142b20 !important;
+  border-color: #d5e3db !important;
+  box-shadow: 0 8px 24px #1435231a, 0 2px 5px #1435230d !important;
+}
+#hx-floating-hud.hx-light .hx-hud-title svg {
+  background: #def5e8 !important;
+  color: #176541 !important;
+}
+#hx-floating-hud.hx-light .hx-hud-counter,
+#hx-floating-hud.hx-light .hx-hud-close { color: #53675c !important; }
+#hx-floating-hud.hx-light .hx-hud-btn,
+#hx-floating-hud.hx-light .hx-hud-close:hover { background: #edf3ef !important; }
+#hx-floating-hud.hx-light #hx-hud-next {
+  background: #21774c !important;
+  color: white !important;
+}
+#hx-floating-hud.hx-light button:hover { filter: brightness(.94) !important; }
+#hx-floating-hud.hx-light button:focus-visible { outline-color: #21774c !important; }
 @media (max-width: 430px) {
   #hx-floating-hud {
     top: 10px !important;
