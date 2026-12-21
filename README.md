@@ -1,4 +1,4 @@
-# 👁️ HiddenMedia X-Ray — Browser Extension
+# 👁️ HiddenMedia X-Ray - Browser Extension
 
 <div align="center">
 
@@ -120,7 +120,7 @@ A comprehensive test lab is included in the project:
 If you are publishing this project to GitHub, here are top recommended names categorized by vibe:
 
 ### 🏆 Top Recommendations
-1. `hidden-media-xray` *(Recommended — matches the manifest and branding perfectly)*
+1. `hidden-media-xray` *(Recommended - matches the manifest and branding perfectly)*
 2. `xray-media-detector`
 3. `media-xray-extension`
 
