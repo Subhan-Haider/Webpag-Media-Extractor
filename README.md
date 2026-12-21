@@ -10,9 +10,21 @@
 
 **Instantly detect, reveal, unblur, and extract hidden images, CSS background pictures, and videos on any webpage.**
 
-[Features](#-features-at-a-glance) • [Installation](#-how-to-install) • [Light & Dark Theme](#-light--dark-theme) • [Demo Playground](#-quick-test--demonstration) • [GitHub Setup & Names](#-suggested-github-repository-names)
+[Features](#-features-at-a-glance) • [Installation](#-how-to-install) • [Screenshots](#screenshots) • [Demo Playground](#-quick-test--demonstration) • [GitHub Setup & Names](#-suggested-github-repository-names)
 
 </div>
+
+---
+
+## Screenshots
+
+| Dark mode (default) | Light mode |
+| :---: | :---: |
+| ![Dark popup showing two hidden images and the X-Ray Reveal toolbar](docs/screenshots/dark.png) | ![Light popup showing the same sample gallery and matching toolbar](docs/screenshots/light.png) |
+
+The popup and in-page toolbar are shown together here using a sample gallery. Select the **sun or moon** in the popup to switch both between light and dark mode. The extension remembers your choice.
+
+Use **Hidden** to see why an item is hidden, or **All** to browse everything found on the page. Turn on **Reveal** to open the toolbar on the webpage. **Next** jumps to the next revealed item and **Flash** briefly highlights them all.
 
 ---
 
@@ -27,12 +39,6 @@
   - Pierces open **Shadow DOM** web components to extract encapsulated media.
   - Detects lazy-loaded images (`data-src`, `data-original`, `data-lazy-src`, etc.).
   - Uncovers paywalled, teaser, or spoiler media obscured by CSS `filter: blur(...)` or opaque overlay blocks.
-
-- ☀️🌙 **Dynamic Light & Dark Themes**:
-  - Seamless 1-click theme switcher in the extension popup header.
-  - **Sleek Dark Mode**: Deep obsidian background (`#0a0e1a`) with glassmorphism and emerald/cyan accents.
-  - **Crisp Light Mode**: Clean slate background (`#f8fafc`) with high-contrast text and subtle shadows.
-  - Theme preference is remembered automatically using browser storage.
 
 - ⚡ **In-Page X-Ray Mode (`Alt+Shift+H`)**:
   - Unhides all hidden images, videos, and backgrounds directly in place on the live webpage.
@@ -53,19 +59,6 @@
 
 ---
 
-## 🌓 Light & Dark Theme
-
-HiddenMedia X-Ray includes a fully custom, curated dual-theme system:
-
-| Dark Mode (Default) | Light Mode |
-| :--- | :--- |
-| Deep space aesthetics with subtle glow effects | Ultra-clean, modern paper aesthetic |
-| Glassmorphism overlays with low-glare card styling | High-contrast typography and subtle elevation shadows |
-| Perfect for night browsing and dev work | Ideal for bright environments and daylight reading |
-
-> **Tip:** Click the **☀️ / 🌙** icon in the top-right of the popup header to toggle anytime.
-
----
 
 ## 🚀 How to Install in Your Browser (Chrome / Edge / Brave / Opera)
 
@@ -187,7 +180,7 @@ EXTENSION/
 │   └── content.css       # Neon glowing borders, revealed element overrides, HUD styles
 ├── popup/
 │   ├── popup.html        # Modern popup user interface with theme switcher
-│   ├── popup.css         # Curated Dark & Light theme styling, glassmorphism & micro-animations
+│   ├── popup.css         # Light and dark popup styles
 │   └── popup.js          # Interactive controller: search, filters, zoom lightbox, locator, theme storage
 └── demo/
     └── test-page.html    # Interactive test lab covering 10 hidden media scenarios with dual theme
