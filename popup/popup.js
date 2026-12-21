@@ -269,12 +269,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       let thumbContent = '';
       if (item.type === 'video') {
         thumbContent = `
-          <video class="media-thumb-video" src="${item.src}#t=0.5" muted preload="metadata" playsinline></video>
+          <video class="media-thumb-video" src="${escapeHtml(item.src)}#t=0.5" muted preload="metadata" playsinline></video>
           <div class="video-play-indicator">▶</div>
         `;
       } else {
         thumbContent = `
-          <img class="media-thumb-img" src="${item.src}" alt="${escapeHtml(item.alt)}" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'40\\' height=\\'40\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'%2364748b\\' stroke-width=\\'2\\'><rect x=\\'3\\' y=\\'3\\' width=\\'18\\' height=\\'18\\' rx=\\'2\\'/><circle cx=\\'8.5\\' cy=\\'8.5\\' r=\\'1.5\\'/><polyline points=\\'21 15 16 10 5 21\\'/></svg>';">
+          <img class="media-thumb-img" src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt)}" loading="lazy">
         `;
       }
 
@@ -312,15 +312,20 @@ document.addEventListener('DOMContentLoaded', async () => {
             <button class="btn-action btn-zoom" data-id="${item.id}" title="View large preview & details">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-8 8M10 20H4v-6m0 6 8-8"/></svg><span class="sr-only">Preview</span>
             </button>
-            <button class="btn-action btn-download" data-src="${item.src}" data-name="${getFilename(item.src)}" title="Download this file">
+            <button class="btn-action btn-download" data-src="${escapeHtml(item.src)}" data-name="${escapeHtml(getFilename(item.src))}" title="Download this file">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 18v3h14v-3"/></svg><span class="sr-only">Download</span>
             </button>
-            <button class="btn-action btn-copy" data-src="${item.src}" title="Copy direct URL">
+            <button class="btn-action btn-copy" data-src="${escapeHtml(item.src)}" title="Copy direct URL">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="sr-only">Copy URL</span>
             </button>
           </div>
         </div>
       `;
+
+      const thumbnail = card.querySelector('.media-thumb-img');
+      thumbnail?.addEventListener('error', () => {
+        thumbnail.src = '../icons/image-unavailable.svg';
+      }, { once: true });
 
       // Event listeners for card buttons
       const thumbBox = card.querySelector('.thumbnail-box');
@@ -359,13 +364,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (item.type === 'video') {
       lightboxBody.innerHTML = `
-        <video controls autoplay loop playsinline src="${item.src}" style="max-height: 250px; max-width: 100%;">
+        <video controls autoplay loop playsinline src="${escapeHtml(item.src)}" style="max-height: 250px; max-width: 100%;">
           Your browser does not support the video tag.
         </video>
       `;
     } else {
       lightboxBody.innerHTML = `
-        <img src="${item.src}" alt="${escapeHtml(item.alt)}" style="max-height: 250px; max-width: 100%; object-fit: contain;">
+        <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt)}" style="max-height: 250px; max-width: 100%; object-fit: contain;">
       `;
     }
 

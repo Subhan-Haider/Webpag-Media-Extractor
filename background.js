@@ -2,16 +2,32 @@
 
 // Set up Context Menus on installation
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({
-    id: 'toggle-xray',
-    title: '👁️ Toggle HiddenMedia X-Ray (Alt+Shift+H)',
-    contexts: ['page', 'image', 'video']
-  });
+  // Menu IDs can survive extension updates. Wait for removal before rebuilding.
+  chrome.contextMenus.removeAll(() => {
+    if (chrome.runtime.lastError) {
+      console.error('Could not reset context menus:', chrome.runtime.lastError.message);
+      return;
+    }
 
-  chrome.contextMenus.create({
-    id: 'rescan-media',
-    title: '🔍 Rescan Media on this Page',
-    contexts: ['page']
+    function registerMenu(options) {
+      chrome.contextMenus.create(options, () => {
+        if (chrome.runtime.lastError) {
+          console.error('Could not register menu', options.id, chrome.runtime.lastError.message);
+        }
+      });
+    }
+
+    registerMenu({
+      id: 'toggle-xray',
+      title: '👁️ Toggle HiddenMedia X-Ray (Alt+Shift+H)',
+      contexts: ['page', 'image', 'video']
+    });
+
+    registerMenu({
+      id: 'rescan-media',
+      title: '🔍 Rescan Media on this Page',
+      contexts: ['page']
+    });
   });
 });
 
