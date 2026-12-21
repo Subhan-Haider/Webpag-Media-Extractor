@@ -393,8 +393,9 @@
 
     hud.innerHTML = `
       <div class="hx-hud-title">
-        <span class="hx-hud-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><span>X-Ray Reveal</span></span>
-        <span class="hx-hud-counter">${count} Hidden Media</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+        <span class="hx-hud-brand">X-Ray Reveal</span>
+        <span class="hx-hud-counter">${count} hidden media</span>
       </div>
       <button class="hx-hud-btn" id="hx-hud-next" title="Jump to next revealed element">
         <span>Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/><path d="M20 5v14"/></svg>
@@ -402,7 +403,7 @@
       <button class="hx-hud-btn" id="hx-hud-flash" title="Pulsate glowing outlines">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg><span>Flash</span>
       </button>
-      <button class="hx-hud-close" id="hx-hud-close" title="Exit X-Ray Mode" aria-label="Exit X-Ray mode">×</button>
+      <button class="hx-hud-close" id="hx-hud-close" title="Exit X-Ray Mode" aria-label="Exit X-Ray mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     `;
 
     document.getElementById('hx-hud-next')?.addEventListener('click', jumpToNextRevealed);
