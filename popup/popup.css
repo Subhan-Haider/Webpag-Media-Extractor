@@ -147,7 +147,7 @@ input:checked + .slider:before { transform: translateX(13px); background: var(--
 .media-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: stretch; min-height: 100px; height: auto; border-radius: 11px; background: var(--surface); box-shadow: 0 4px 14px #00000012; }
 .media-card:hover { border-color: #3a5046; }
 .thumbnail-box { border: 1px solid #ffffff0b; }
-.card-details { min-height: 84px; height: auto; display: grid; grid-template-rows: minmax(0, 1fr) 25px; align-content: stretch; justify-content: initial; gap: 4px; }
+.card-details { min-height: 84px; height: auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 25px; align-content: stretch; justify-content: initial; gap: 4px; }
 .card-actions { min-height: 25px; height: 25px; flex-wrap: nowrap; align-self: end; margin: 0; }
 body.light-theme .app-container { background: var(--page); }
 body.light-theme .media-card { box-shadow: 0 4px 14px #1a35200a; }
