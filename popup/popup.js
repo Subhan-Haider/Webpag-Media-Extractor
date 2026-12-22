@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       localStorage.setItem('hm_theme', theme);
       chrome.storage.local.set({ theme });
-    } catch (e) {}
+    } catch (e) { }
 
     if (showToastNotification) {
       showToast(theme === 'light' ? 'Switched to Light Mode ☀️' : 'Switched to Dark Mode 🌙');
@@ -148,12 +148,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         await chrome.scripting.insertCSS({
           target: { tabId: activeTabId },
           files: ['content/content.css']
-        }).catch(() => {});
+        }).catch(() => { });
 
         await chrome.scripting.executeScript({
           target: { tabId: activeTabId },
           files: ['content/content.js']
-        }).catch(() => {});
+        }).catch(() => { });
 
         // Try getting media again
         response = await sendTabMessage({ action: 'GET_MEDIA' });
@@ -341,7 +341,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       btnUnhide.addEventListener('click', async () => {
         await sendTabMessage({ action: 'REVEAL_SINGLE', id: item.id });
         card.classList.add('is-revealed');
-        showToast('Media unhidden in place! 👁️');
+        showToast('Media unhidden in place! ');
       });
 
       const btnZoom = card.querySelector('.btn-zoom');
@@ -424,7 +424,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   xrayToggle.addEventListener('change', async () => {
     const isChecked = xrayToggle.checked;
     await sendTabMessage({ action: 'TOGGLE_XRAY', forceState: isChecked });
-    showToast(isChecked ? 'X-Ray Reveal Activated on Page! 👁️' : 'X-Ray Deactivated');
+    showToast(isChecked ? 'X-Ray Reveal Activated on Page! ' : 'X-Ray Deactivated');
   });
 
   // Filter Chips Click

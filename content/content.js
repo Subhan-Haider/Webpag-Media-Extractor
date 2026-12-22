@@ -165,11 +165,11 @@
       if (tagName === 'IMG') {
         const primarySrc = el.currentSrc || el.src;
         const lazySrc = el.getAttribute('data-src') ||
-                        el.getAttribute('data-lazy-src') ||
-                        el.getAttribute('data-original') ||
-                        el.getAttribute('data-lazy') ||
-                        el.getAttribute('data-full-url') ||
-                        el.getAttribute('data-hi-res');
+          el.getAttribute('data-lazy-src') ||
+          el.getAttribute('data-original') ||
+          el.getAttribute('data-lazy') ||
+          el.getAttribute('data-full-url') ||
+          el.getAttribute('data-hi-res');
         const resolvedSrc = resolveUrl(lazySrc || primarySrc);
 
         if (resolvedSrc && !resolvedSrc.startsWith('javascript:')) {
@@ -337,7 +337,7 @@
         badge.className = `hx-marker-badge ${item.type === 'video' ? 'hx-badge-video' : (item.type === 'background' ? 'hx-badge-bg' : '')}`;
         badge.setAttribute('data-target', item.id);
         const reasonText = item.hiddenReasons.length > 0 ? item.hiddenReasons[0] : 'hidden';
-        badge.textContent = `👁️ ${item.type.toUpperCase()}: ${reasonText}`;
+        badge.textContent = ` ${item.type.toUpperCase()}: ${reasonText}`;
 
         // Ensure parent has position relative or insert cleanly
         if (window.getComputedStyle(el).position === 'static') {

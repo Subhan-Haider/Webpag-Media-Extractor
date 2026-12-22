@@ -19,7 +19,7 @@ chrome.runtime.onInstalled.addListener(() => {
 
     registerMenu({
       id: 'toggle-xray',
-      title: '👁️ Toggle HiddenMedia X-Ray (Alt+Shift+H)',
+      title: ' Toggle HiddenMedia X-Ray (Alt+Shift+H)',
       contexts: ['page', 'image', 'video']
     });
 
